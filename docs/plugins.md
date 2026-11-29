@@ -19,6 +19,16 @@ execution selection, freshness checks or task acceptance. There is no fixed byte
 ceiling: capture a detailed lookup and select relevant fields instead of printing
 an entire report into the model context.
 
+## Version 0.3.1
+
+Adds the explicit-only `critical-thinking` Skill (Claude `disable-model-invocation: true`, Codex
+`allow_implicit_invocation: false`): it keeps the human in charge of agent work through six modes,
+`help`, `brief` (refine a request back and forth), `map` (known/unknown four-quadrant table),
+`check` (evidence, what green proved and did not, decisions made for the user), `quiz` (core
+mental model, not trivia) and `reflect`. Replies are conclusion first, one structured block and
+one question. It answers no user-owned question, writes no records and is never a push/merge
+gate. No hooks, scripts or always-on context; the other 21 Skills are unchanged.
+
 ## Version 0.3.0
 
 **The plugin ships no hooks and no delegation flow.** Removed: the `PreToolUse`, `SubagentStop`

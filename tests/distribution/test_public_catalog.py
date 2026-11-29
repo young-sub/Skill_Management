@@ -22,6 +22,7 @@ class PublicCatalogTests(unittest.TestCase):
             "execute-codex-goal",
             "diagnose",
             "close-goal",
+            "critical-thinking",
             "maintain-agent-harness",
             "multi-agent-review",
             "prototype",
