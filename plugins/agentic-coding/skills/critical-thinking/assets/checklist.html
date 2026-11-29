@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Thinking 체크리스트</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f2; --surface: #ffffff; --raised: #fbfaf8; --text: #1b1c1e; --muted: #5d6168;
+  --line: #e5e2db; --accent: #2b59c3; --accent-soft: #eaf0fd; --focus: #2b59c3;
+  --q1: #e8f5ec; --q1-ink: #1d7343; --q2: #fdf2df; --q2-ink: #935600;
+  --q3: #f1ebfb; --q3-ink: #6438ad; --q4: #fceaed; --q4-ink: #ad2339;
+  --radius: 12px; --shadow: 0 1px 2px rgba(20, 20, 30, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141517; --surface: #1d1e21; --raised: #222327; --text: #ececee; --muted: #a6a9b0;
+    --line: #313338; --accent: #8fabff; --accent-soft: #212a42; --focus: #8fabff;
+    --q1: #172a20; --q1-ink: #7fd3a1; --q2: #2e2415; --q2-ink: #f0bd6a;
+    --q3: #251f35; --q3-ink: #c3a5f5; --q4: #33191f; --q4-ink: #f19aa8;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+code { font: 13px/1 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--raised);
+  border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc ul { list-style: none; display: flex; gap: 4px; margin: 0 auto; padding: 10px 16px; max-width: 980px; overflow-x: auto; }
+nav.toc a { display: block; padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--muted);
+  font-size: 14px; white-space: nowrap; }
+nav.toc a:hover { background: var(--surface); color: var(--text); }
+
+main { max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }
+section { margin-top: 48px; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--accent); margin: 0 0 6px; }
+h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.25; margin: 0 0 10px; letter-spacing: -.02em; }
+h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.01em; }
+.lead { font-size: 18px; color: var(--muted); margin: 0; max-width: 46ch; }
+.section-sub { color: var(--muted); margin: 0 0 18px; }
+
+.habits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+.habit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.habit strong { display: block; font-size: 17px; margin-bottom: 2px; }
+.habit span { color: var(--muted); font-size: 14px; }
+
+.modes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.modes a { display: block; height: 100%; text-decoration: none; padding: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.modes a:hover { border-color: var(--accent); }
+.modes .when, .modes .what { display: block; }
+.modes .what { color: var(--muted); font-size: 14px; margin-top: 5px; }
+.note { margin-top: 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+  padding: 12px 16px; color: var(--muted); font-size: 14px; }
+
+.maps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.panel h3 { margin: 0 0 4px; font-size: 16px; }
+.panel .cap { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.spectrum { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.spectrum li { display: grid; grid-template-columns: 10px 1fr; gap: 12px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--raised); }
+.spectrum .bar { width: 10px; align-self: stretch; border-radius: 6px; }
+.spectrum strong { display: block; }
+.spectrum span { color: var(--muted); font-size: 14px; }
+.s1 .bar { background: var(--q1-ink); } .s2 .bar { background: var(--q2-ink); } .s3 .bar { background: var(--q4-ink); }
+
+.quad { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.quad col:first-child { width: 23%; }
+.quad th { color: var(--muted); font-size: 13px; }
+.quad th, .quad td { text-align: start; vertical-align: top; border: 1px solid var(--line); padding: 9px; }
+.cell b { display: block; font-size: 15px; }
+.cell span { display: block; font-size: 14px; color: var(--muted); }
+.cell em { display: block; font-style: normal; font-size: 13px; font-weight: 600; margin-top: 6px; }
+.c1 { background: var(--q1); } .c1 b, .c1 em { color: var(--q1-ink); }
+.c2 { background: var(--q2); } .c2 b, .c2 em { color: var(--q2-ink); }
+.c3 { background: var(--q3); } .c3 b, .c3 em { color: var(--q3-ink); }
+.c4 { background: var(--q4); } .c4 b, .c4 em { color: var(--q4-ink); }
+
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.item { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item:hover { background: var(--raised); }
+.item input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+.item strong { display: block; font-weight: 600; }
+.item small { display: block; color: var(--muted); font-size: 14px; margin-top: 1px; }
+.tip { margin: 12px 2px 0; font-size: 14px; color: var(--muted); }
+.tip b { color: var(--text); }
+
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 4px; font-size: 15px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.flow span { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 14px; font-weight: 600; }
+.flow i { color: var(--muted); font-style: normal; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pills span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+@media screen and (max-width: 720px) {
+  nav.toc { position: static; }
+  nav.toc ul { flex-wrap: wrap; }
+  .habits, .maps, .cards { grid-template-columns: 1fr; }
+  .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #fff; --raised: #fff; --text: #171717;
+    --muted: #444; --line: #aaa; --accent: #222; --accent-soft: #eee; --shadow: none;
+    --q1: #fff; --q2: #fff; --q3: #fff; --q4: #fff;
+    --q1-ink: #222; --q2-ink: #222; --q3-ink: #222; --q4-ink: #222; }
+  nav.toc { display: none; }
+  main { padding: 0; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 18px; break-after: avoid; }
+  .lead { max-width: none; font-size: 15px; }
+  section { margin-top: 20px; }
+  .section-sub { margin-bottom: 9px; }
+  .habits { margin-top: 14px; }
+  .habit, .modes a, .panel, .card, .note { padding: 9px 11px; }
+  .practice { break-before: page; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .practice section { margin: 0; }
+  .practice .item { padding: 6px 9px; gap: 7px; }
+  .practice .item strong { font-size: 13px; }
+  .practice .item small, .practice .card p, .practice .flow span, .practice .tip { font-size: 12px; }
+  .practice .cards { grid-template-columns: 1fr; gap: 6px; }
+  .panel, .practice section { break-inside: avoid; }
+  footer { margin-top: 16px; padding-top: 9px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="목차">
+  <ul>
+    <li><a href="#when">언제 무엇을</a></li>
+    <li><a href="#maps">개념 지도</a></li>
+    <li><a href="#before">맡기기 전</a></li>
+    <li><a href="#after">받은 뒤</a></li>
+    <li><a href="#own">내 것으로</a></li>
+    <li><a href="#reflect">주기 점검</a></li>
+  </ul>
+</nav>
+
+<main>
+  <header>
+    <p class="eyebrow">CRITICAL THINKING</p>
+    <h1>에이전트가 일할 때, 주도권은 나에게</h1>
+    <p class="lead">작업을 맡기고도 핵심 흐름을 설명하고 판단할 수 있도록, 지금 필요한 질문을 골라 보세요.</p>
+    <div class="habits">
+      <div class="habit"><strong>가설 먼저</strong><span>맡기기 전에 예상 결과를 떠올린다.</span></div>
+      <div class="habit"><strong>증거 먼저</strong><span>실행한 명령과 실제 출력을 살펴본다.</span></div>
+      <div class="habit"><strong>내 말로 설명</strong><span>흐름과 핵심 조건을 설명해 본다.</span></div>
+    </div>
+  </header>
+
+  <section id="when" aria-labelledby="when-h">
+    <h2 id="when-h">언제 무엇을 부를까</h2>
+    <ul class="modes">
+      <li><a href="#before"><strong class="when">맡기기 전</strong><code>brief</code><span class="what">요청의 빈칸을 같이 채운다</span></a></li>
+      <li><a href="#after"><strong class="when">결과를 받은 뒤</strong><code>check</code><span class="what">근거와 그 한계를 살펴본다</span></a></li>
+      <li><a href="#maps"><strong class="when">이해를 점검할 때</strong><code>map · quiz</code><span class="what">빠진 핵심을 찾거나 직접 설명한다</span></a></li>
+      <li><a href="#reflect"><strong class="when">습관을 돌아볼 때</strong><code>reflect</code><span class="what">계속 직접 할 일을 고른다</span></a></li>
+    </ul>
+    <p class="note">헷갈리면 <code>/critical-thinking help</code>. 어느 모드든 뒤에 <code>html</code>을 붙이면 결과를 페이지로 본다. 예: <code>/critical-thinking map html</code></p>
+  </section>
+
+  <section id="maps" aria-labelledby="maps-h">
+    <h2 id="maps-h">두 개의 지도</h2>
+    <p class="section-sub">지금 나는 어디에 있고, 무엇을 모르는가.</p>
+    <div class="maps">
+      <div class="panel">
+        <h3>위임의 스펙트럼</h3>
+        <p class="cap">조금씩 아래로 미끄러진다. 알아차리기 어렵다.</p>
+        <ul class="spectrum">
+          <li class="s1"><span class="bar"></span><div><strong>Offloading</strong><span>맡기되 결과의 주인은 나. 설명할 수 있다.</span></div></li>
+          <li class="s2"><span class="bar"></span><div><strong>Deferral</strong><span>출력이 그대로 다음 입력이 된다. 가설이 아니게 된다.</span></div></li>
+          <li class="s3"><span class="bar"></span><div><strong>Surrender</strong><span>확인할 필요를 못 느낀다. 도움을 받아도 설명 못 한다.</span></div></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 id="quad-h">아는 것과 모르는 것</h3>
+        <p class="cap">빠진 설명은 ‘미언급’으로 표시하고, 그 연결이 왜 중요한지 확인한다.</p>
+        <table class="quad" aria-labelledby="quad-h">
+          <colgroup><col><col span="2"></colgroup>
+          <thead><tr><td></td><th scope="col">내가 안다</th><th scope="col">내가 모른다</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">알고 있음</th>
+              <td class="cell c1"><b>설명할 수 있는 것</b><span>내가 직접 보여 준 이해</span></td>
+              <td class="cell c2"><b>모른다고 밝힌 것</b><span>내가 질문으로 짚은 부분</span></td>
+            </tr>
+            <tr>
+              <th scope="row">모르고 있음</th>
+              <td class="cell c3"><b>전제·오개념</b><span>암묵적 가정, 대신 내려진 결정, 사실과 어긋난 설명</span></td>
+              <td class="cell c4"><b>놓쳤을 수 있는 관점</b><span>근거에서 찾은 핵심 연결이나 상황</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="tip"><a href="#own">핵심을 직접 설명해 보고 싶다면</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="practice">
+    <section id="before" aria-labelledby="before-h">
+      <h2 id="before-h">맡기기 전</h2>
+      <p class="section-sub">프롬프트는 내가 문제를 얼마나 이해했는지 보여준다.</p>
+      <div class="list">
+        <label class="item"><input type="checkbox"><span><strong>틀리면 누가 비용을 치르나?</strong><small>싸게 틀리는 일이면 통째로 맡겨도 된다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>내 가설을 먼저 적었나?</strong><small>잘 쓴 답을 읽고 나면 다른 가능성이 안 보인다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>같이 생각할까, 생각을 맡길까?</strong><small>둘 다 괜찮다. 어느 쪽인지 알기만 하면.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>왜·누구·무엇·범위 밖을 내 말로 말할 수 있나?</strong><small>못 쓰면 아직 내 머릿속에서도 흐릿하다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>무엇을 희생할지 정했나?</strong><small>속도·품질·범위가 부딪힐 때 무엇을 양보할지.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>"검증됨"을 미리 정했나?</strong><small>테스트·스크린샷·로그. 나중에 정하면 어떤 결과든 합리화한다.</small></span></label>
+      </div>
+      <p class="tip"><b>두 번 고쳐도 안 되면</b> 덧붙이지 말고 원하는 변화부터 다시 쓴다.</p>
+    </section>
+
+    <section id="after" aria-labelledby="after-h">
+      <h2 id="after-h">받은 뒤</h2>
+      <p class="section-sub">초록불은 한 가지만 말해준다. 무엇을 확인했고, 무엇을 안 했나.</p>
+      <div class="list">
+        <label class="item"><input type="checkbox"><span><strong>요약보다 명령과 출력을 먼저 봤나?</strong><small>"끝난 것 같다"가 아니라 실제로 돌린 것과 나온 것.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>green이 증명한 것 하나, 못한 것 하나</strong><small>기능과 같은 실수로 쓴 테스트는 함께 통과한다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>에이전트가 나 대신 정한 것은?</strong><small>기본값, 줄인 범위, 충돌한 요구를 어떻게 해석했는지.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>이게 틀리려면 무엇이 참이어야 하나?</strong><small>모델의 자신감보다 직접 돌려볼 테스트 하나.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>원본 두 개, 결론을 좌우하는 숫자 하나</strong><small>요약의 요약을 믿지 않는다. 직접 대조한다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>유지보수할 사람에게 핵심 결정을 설명할 수 있나?</strong><small>설명하기 어려운 결정 하나부터 근거를 확인한다.</small></span></label>
+      </div>
+      <p class="tip"><b>check가 놓칠 것을 말할 수 없으면</b> 빠른 승인 대신 진짜 리뷰를 받는다.</p>
+    </section>
+
+    <section id="own" aria-labelledby="own-h">
+      <h2 id="own-h">내 것으로</h2>
+      <p class="section-sub">세부가 아니라, 모르면 전체를 놓치는 핵심을 확인한다.</p>
+      <div class="cards">
+        <div class="card"><h3>무엇을 묻나</h3><p>이걸 모르면 목적·전체 흐름·조건이 바뀔 때의 결과를 설명할 수 없는가. 파일명·줄 번호는 묻지 않는다.</p></div>
+        <div class="card"><h3>기본 세 문항</h3><div class="flow"><span>전체 흐름</span><i>→</i><span>핵심 조건·경계</span><i>→</i><span>바뀌면?</span></div></div>
+        <div class="card"><h3>어떻게 돌려주나</h3><p>점수 없이, 어디서 설명이 끊겼는지만.</p><div class="pills"><span>설명 충분</span><span>연결 누락</span><span>사실 오류</span><span>판단 유보</span></div></div>
+        <div class="card"><h3>문서라면</h3><p>문서를 닫고 주장 → 근거 → 결론을 기억으로 다시 써 본다.</p></div>
+      </div>
+    </section>
+
+    <section id="reflect" aria-labelledby="reflect-h">
+      <h2 id="reflect-h">주기 점검</h2>
+      <p class="section-sub">쓰지 않는 능력은 생각보다 빨리 사라진다. 내려놓을 것은 의도적으로.</p>
+      <div class="list">
+        <label class="item"><input type="checkbox"><span><strong>요즘 나는 스펙트럼 어디쯤인가?</strong><small>판정이 아니라 스스로 답한다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>더는 직접 하지 않는 것은?</strong><small>그중 의도한 것과 지키고 싶은 것을 나눈다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>이번 주 에이전트 없이 해볼 일 하나</strong><small>잊어버리면 곤란할 실제 일 하나.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>생성량이 내가 책임질 양을 넘었나?</strong><small>넘었다면 검토가 아니라 희망이다. 검사를 조이거나 속도를 줄인다.</small></span></label>
+        <label class="item"><input type="checkbox"><span><strong>AI가 없다면 얼마나 막막할까?</strong><small>막막한 지점이 지켜야 할 능력이다.</small></span></label>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>critical-thinking Skill · 체크 상태는 저장되지 않습니다 · 바탕: Addy Osmani, "Critical thinking when agents do the work"</footer>
+</main>
+
+</body>
+</html>

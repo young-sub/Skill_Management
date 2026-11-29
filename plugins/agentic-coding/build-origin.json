@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_commit": "b701ceffc8a3785c0f6a5b55892a05b33fc15a12",
-  "source_tree": "c1f7bc00f9a882e34f6648466666ae2204f15d88",
+  "source_commit": "41dd9762dee9fb2d25879074ab3224aead96a387",
+  "source_tree": "45d552eb1d8e8bb44e029af02ac40ba64a4b8920",
   "source_dirty": false,
   "limit": "Build observation, not a signature or task/host verdict. Dirty source bytes are bound by package-files.json.",
-  "version": "0.3.0"
+  "version": "0.3.1"
 }
