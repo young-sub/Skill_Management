@@ -50,7 +50,7 @@ class Fixture {
     def tearDownClass(cls):
         cls.compiled.cleanup()
 
-    def exercise(self, launcher, *, curl_failure, bad_hash=False, missing=None):
+    def exercise(self, launcher, *, curl_failure, bad_hash=False, missing=None, tamper_cache=False):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             scripts = root / 'installed skill' / 'scripts'
@@ -64,11 +64,13 @@ class Fixture {
             asset = release / 'impeccable-windows-x64.exe'
             shutil.copyfile(self.binary, asset)
             checksum = ('0' * 64 if bad_hash else hashlib.sha256(asset.read_bytes()).hexdigest())
-            asset.with_suffix('.exe.sha256').write_text(checksum + '  ' + asset.name + '\n')
+            # The trusted digest now ships with the skill, independently of the download.
+            manifest = scripts / 'engine-checksums.txt'
+            manifest.write_text(f'{version} {asset.name} {checksum}\n', encoding='utf-8')
             if missing == 'binary':
                 asset.unlink()
-            elif missing == 'sidecar':
-                asset.with_suffix('.exe.sha256').unlink()
+            elif missing == 'manifest':
+                manifest.unlink()
             requests = []
 
             class Handler(http.server.SimpleHTTPRequestHandler):
@@ -113,6 +115,9 @@ class Fixture {
                     self.assertEqual(list(cache.rglob('*.part*')), [], diagnostics)
                     if bad_hash:
                         self.assertIn('checksum mismatch', diagnostics)
+                    elif missing == 'manifest':
+                        self.assertIn('no checksum', diagnostics)
+                        self.assertEqual(requests, [])
                     else:
                         self.assertIn('CRYPT_E_NO_REVOCATION_CHECK', diagnostics)
                         self.assertIn('404', diagnostics)
@@ -121,19 +126,27 @@ class Fixture {
                 self.assertEqual(result.returncode, 0, diagnostics)
                 self.assertIn('impeccable-engine fixture', result.stdout)
                 self.assertEqual(installed.read_bytes(), self.binary.read_bytes())
-                self.assertEqual(len(requests), 2, requests)
+                self.assertEqual(len(requests), 1, requests)
                 if curl_failure:
                     self.assertIn('CRYPT_E_NO_REVOCATION_CHECK', result.stderr)
-                    self.assertEqual(len((root / 'curl.log').read_text().splitlines()), 2)
+                    self.assertEqual(len((root / 'curl.log').read_text().splitlines()), 1)
+                if tamper_cache:
+                    installed.write_bytes(installed.read_bytes() + b'tampered')
+                    asset.unlink()  # A rejected cache cannot be repaired from this server.
+                    rejected = subprocess.run([*command, 'engine-probe'], cwd=root, env=env, capture_output=True, text=True, errors='replace', timeout=40)
+                    self.assertEqual(rejected.returncode, 127, rejected.stdout + rejected.stderr)
+                    self.assertIn('cannot verify the cached engine', rejected.stderr)
+                    self.assertEqual((root / 'engine-ran').read_text().splitlines(), ['executed'])
+                    return
                 # A second project shares the same versioned cache, even with an unreachable URL.
                 other = root / 'second-project'
                 other.mkdir()
                 env['IMPECCABLE_DOWNLOAD_BASE'] = 'http://127.0.0.1:9'
                 reused = subprocess.run([*command, 'engine-probe'], cwd=other, env=env, capture_output=True, text=True, errors='replace', timeout=10)
                 self.assertEqual(reused.returncode, 0, reused.stdout + reused.stderr)
-                self.assertEqual(len(requests), 2)
+                self.assertEqual(len(requests), 1)
                 if curl_failure:
-                    self.assertEqual(len((root / 'curl.log').read_text().splitlines()), 2)
+                    self.assertEqual(len((root / 'curl.log').read_text().splitlines()), 1)
                 self.assertEqual((root / 'engine-ran').read_text().splitlines(), ['executed', 'executed'])
             finally:
                 server.shutdown()
@@ -148,7 +161,7 @@ class Fixture {
             with self.subTest(launcher=launcher):
                 self.exercise(launcher, curl_failure=False)
 
-    def test_curl_failure_falls_back_for_binary_and_checksum(self):
+    def test_curl_failure_falls_back_and_uses_bundled_checksum(self):
         for launcher in self.launchers():
             with self.subTest(launcher=launcher):
                 self.exercise(launcher, curl_failure=True)
@@ -160,9 +173,19 @@ class Fixture {
 
     def test_both_transports_fail_with_cause_and_recovery(self):
         for launcher in self.launchers():
-            for missing in ('binary', 'sidecar'):
+            for missing in ('binary',):
                 with self.subTest(launcher=launcher, missing=missing):
                     self.exercise(launcher, curl_failure=True, missing=missing)
+
+    def test_missing_manifest_refuses_download_without_network(self):
+        for launcher in self.launchers():
+            with self.subTest(launcher=launcher):
+                self.exercise(launcher, curl_failure=False, missing='manifest')
+
+    def test_tampered_version_cache_never_executes(self):
+        for launcher in self.launchers():
+            with self.subTest(launcher=launcher):
+                self.exercise(launcher, curl_failure=False, tamper_cache=True)
 
 
 if __name__ == '__main__':

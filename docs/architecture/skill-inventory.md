@@ -1,5 +1,8 @@
 # Public Skill Inventory
 
+External origins, compared upstream commits, retained local rewrites and license
+ownership are recorded in [Skill provenance](skill-provenance.md).
+
 The public catalog contains 22 Skills (`swarm` was removed in 0.3.0; `critical-thinking` was added in 0.3.1). `multi-agent-review` owns independent challenge. `architect` owns software design decisions;
 `design-goal` owns work contracts. The mapped change-impact reference is shared by
 architecture, workflow, verification and review, without requiring a contract or

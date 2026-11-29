@@ -27,7 +27,13 @@ Adds the explicit-only `critical-thinking` Skill (Claude `disable-model-invocati
 `check` (evidence, what green proved and did not, decisions made for the user), `quiz` (core
 mental model, not trivia) and `reflect`. Replies are conclusion first, one structured block and
 one question. It answers no user-owned question, writes no records and is never a push/merge
-gate. No hooks, scripts or always-on context; the other 21 Skills are unchanged.
+gate. No hooks, scripts or always-on context.
+
+Externally sourced Skills were compared with their upstreams (pins and retained local rewrites in
+[Skill provenance](architecture/skill-provenance.md)): `teach` takes the upstream learning-path,
+retrieval and spacing changes and `impeccable` moves to 4.12.0 with a bundled engine checksum
+manifest; `prototype`, `zoom-out` and `diagnose` keep their local rewrites and gain the upstream
+MIT license. The other Skills are unchanged.
 
 ## Version 0.3.0
 

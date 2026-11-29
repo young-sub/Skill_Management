@@ -1,5 +1,8 @@
 # Agent Documentation Index
 
+- [External Skill provenance](architecture/skill-provenance.md): confirmed origins,
+  pinned upstream comparisons, local adaptations and unresolved source attribution.
+
 - [0.3.1 critical-thinking Skill](plugins.md#version-031): explicit-only `help`/`brief`/`map`/`check`/`quiz`/`reflect` modes that keep the human in charge of agent work; conversation-only, no records, hooks or gates.
 - [0.3.0 removal of hooks and the delegation flow](plugins.md#version-030): no PreToolUse/SubagentStop/Stop hooks, no acceptance-author/implementer agents, no `delegate.py`/`acceptance_gate.py`/`risk_gate.py`, no `swarm`. No version beat plugin-OFF on outcome (0.1.88/0.1.89 19 vs 18 and 21 vs 22 of 24 at 1.17–1.22x tokens per success; 0.2.x sealed flow 0/3 vs OFF 1/3, light loop 1/3 vs 1/3 at 2.3x cost), and the Stop guard counted any verifier reply as verification. The 21 explicit-only Skills and shared scripts are unchanged; `agent-workflow` is a plain current-tree loop.
 

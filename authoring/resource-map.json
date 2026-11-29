@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "resources": [
+    {"source": "licenses/mattpocock-MIT.txt", "targets": ["teach/LICENSE", "prototype/LICENSE", "zoom-out/LICENSE"]},
     {"source": "scripts/run_check.py", "targets": ["agent-workflow/scripts/run_check.py", "setup-project-verification/scripts/run_check.py", "maintain-project-verification/scripts/run_check.py", "close-goal/scripts/run_check.py", "maintain-agent-harness/scripts/run_check.py", "execute-codex-goal/scripts/run_check.py"]},
     {"source": "scripts/probe_check.py", "targets": ["agent-workflow/scripts/probe_check.py", "setup-project-verification/scripts/probe_check.py", "maintain-project-verification/scripts/probe_check.py", "diagnose/scripts/probe_check.py"]},
     {"source": "playbooks/feature.md", "targets": ["agent-workflow/playbooks/feature.md", "setup-project-verification/playbooks/feature.md", "maintain-project-verification/playbooks/feature.md"]},
