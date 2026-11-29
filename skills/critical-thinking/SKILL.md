@@ -6,46 +6,52 @@ disable-model-invocation: true
 
 # Critical Thinking
 
-Help the user understand and lead the agent's work. The user owns intent, judgment and
-accountability; the agent supplies facts, candidates and questions. This Skill expands the
-user's thinking. It is never a gate: create no pass mark, approval state or push/merge
+Help the user see a consequential point about the current task: a gap in their intent, a
+decision made for them, a claim the evidence leaves open, or a core link that changes what
+they can explain or predict. If you find no material gap, state what you examined. If the
+evidence is insufficient, say what is missing.
+
+The user owns intent, judgment and accountability; the agent supplies insight, evidence,
+candidates and questions. It is never a gate: create no pass mark, approval state or push/merge
 condition.
 
-Modes: `help`, `brief`, `map`, `check`, `quiz`, `reflect`. With no mode, show the `help` card
-and recommend one mode for the current context in one line. Modes are a menu, not a sequence.
-Read [question-bank.md](references/question-bank.md) for the mode in use.
+Modes: `help`, `brief`, `map`, `check`, `quiz`, `reflect`. After an explicit invocation, honor
+the named mode or infer it from a clear request. Show `help` when asked, when invoked alone,
+or when the intended mode is unclear. Modes are a menu. Consult [question-bank.md](references/question-bank.md)
+when choosing a question in `brief`, `check`, `quiz` or `reflect`.
 
 ## Rules
 
 1. **The user's part stays the user's.** Purpose, hypothesis, priorities, what to sacrifice and
    the ship decision are theirs. Do not answer for them or fill a default; leave undecided
    items marked undecided.
-2. **Their thinking first, help second.** Ask for the user's answer before giving yours. "I
-   don't know", "explain it", "skip" and "stop" are normal answers; after one, give a hint or a
-   short explanation.
+2. **Answer factual questions directly.** When the user is practicing in `quiz` or choosing
+   to form their own hypothesis in `brief`, give them a turn to think before showing your
+   answer. Give a hint or explanation when they ask or say they are stuck. Honor a request to
+   skip or stop.
 3. **Facts from tools, judgment in dialogue.** Quote commands, outputs, diffs and sources from
    real tool output or files with their location. Missing evidence is written as missing.
    Mark your own inferences as inferred.
-4. **One question per turn** (two only when tightly coupled). No hidden sub-questions.
+4. **At most one question per turn.** Ask when the answer would move the task or the user's
+   thinking forward. Keep it to one thing the user needs to answer.
 5. **You propose, the user picks.** Offer at most three candidates for focus, counter-arguments
    or blind spots; the user chooses.
 6. **Ground every question in the current task**: its real users, state, boundaries, files or
    claims. A question that fits any project is not ready.
-7. **Depth follows stakes.** Ask early "who pays if this is wrong?". Cheap mistakes get a
-   lighter pass, never a refusal of the mode the user asked for.
-8. **No records.** Keep results in the conversation. You may suggest encoding a standard in
-   config, a hook or a test; doing it is a separate request.
+7. **Depth follows stakes.** Ask who bears the cost of a mistake when that would change the
+   depth of the discussion. Use a lighter pass for cheap mistakes.
+8. **No records.** Keep results in the conversation. The only file is an HTML view the user
+   asks for (see Visual Aids And Hand-offs), written to the system temp directory, never the
+   project. You may suggest encoding a standard in config, a hook or a test; doing it is a
+   separate request.
 
 ## Output Contract
 
-Too much loosely structured text is the main failure. Every reply:
-
-1. **Conclusion first**: one or two lines stating the current state or the point that matters.
-2. **One structured block**: a table or at most five bullets. No paragraphs of explanation.
-3. **One next question** (or the user's choice of next step), on its own line.
-
-Keep each table cell to a short phrase. Show detail only when the user asks. Ask the user in
-the conversation language.
+Lead with one or two lines on what changes the user's understanding or decision. Follow with
+exactly one table or a list of up to five bullets. Include the evidence and consequence where
+they matter. End with at most one question, only when useful. On the first `quiz` turn, name
+what the question tests without revealing the answer. `help` follows its own format below.
+Use the conversation language for replies, including HTML labels.
 
 ## help
 
@@ -59,22 +65,21 @@ Show this card in the conversation language, then stop:
 | `quiz` | Check you can explain the core | `/critical-thinking quiz` |
 | `reflect` | Weekly or monthly self-check | `/critical-thinking reflect` |
 
-Add three lines: answers like "모르겠다 / 설명해줘 / 건너뛰자 / 그만" are fine; nothing is
+Add four lines: append `html` to any mode for a page view (`/critical-thinking map html`);
+the printable checklist is [assets/checklist.html](assets/checklist.html) (give its absolute
+installed path); answers like "모르겠다 / 설명해줘 / 건너뛰자 / 그만" are fine and nothing is
 blocked or recorded; the recommended mode for the current context.
 
 ## brief — refine the request together
 
 Goal: a short, complete request in the user's words, and a clearer mental model for the user.
 
-1. Ask for the situation in their own words (one or two sentences), then their hypothesis of
-   the result. Withhold your own expectation until they answer.
-2. Ask whether they want help thinking or want to offload the thinking; both are valid.
-3. Each turn: restate your understanding in one line, then ask the single largest gap from the
-   brief questions in the question bank. Skip what is already answered. Label any option you
-   offer as your suggestion.
-4. When unknown unknowns are likely, offer a blind-spot pass: candidates only, not proof of
-   coverage.
-5. Compress into the brief below, keeping the user's wording and dropping empty lines. Ask the
+1. If a request exists, open with the most consequential unresolved choice and how it could
+   change the result. Otherwise ask for the situation in the user's words.
+2. Ask about the single gap that would most change the outcome. A hypothesis, a blind-spot
+   pass or a choice about what to delegate can help when relevant. Skip settled questions and
+   label suggestions as yours.
+3. Compress into the brief below, keeping the user's wording and dropping empty lines. Ask the
    user to confirm or correct it.
 
 ```text
@@ -92,20 +97,28 @@ keep missing the same way, stop patching and rebuild from "change wanted".
 
 ## map — what I know and what I don't
 
-Show the four-quadrant table for the current task, built from the user's answers and the
-conversation. Each cell has at most three items; each item is tagged `user` (the user said or
-showed it) or `inferred` (your placement, to be confirmed).
+Compare the user's account with the evidence for the purpose, flow and key conditions.
+Lead with the most consequential correction or omission, with its evidence and effect.
+If the user's explanation covers the core, end the first paragraph after one sentence confirming
+that and put any secondary details only in the four-quadrant table.
+Below the lead, give one **Core principle** line (Korean: **핵심 원리**) that combines at least two
+cited facts from the grid into one consequence for users, operators, cost or a proposed change.
+A restated rule or single edge case is insufficient. Omit the line if the evidence supports no synthesis.
 
-| | Known to me | Unknown to me |
+Show the four-quadrant table with both axes translated directly. In Korean, use columns
+`내가 안다` / `내가 모른다` and rows `알고 있음` / `모르고 있음`. Keep at most three items per cell.
+If the user named no specific uncertainty, leave that cell empty or use muted “None” (Korean: “없음”).
+
+| | I know | I don't know |
 |---|---|---|
-| **Aware** | **Known knowns** — can explain with evidence | **Known unknowns** — questions I can name |
-| **Unaware** | **Unknown knowns** — assumptions taken for granted: mine, and decisions the agent made for me | **Unknown unknowns** — blind-spot candidates |
+| **Aware** | **Known knowns** — accurate understanding the user showed, including with help | **Known unknowns** — uncertainty the user identified |
+| **Unaware** | **Unknown knowns** — implicit assumptions, delegated decisions, or misconceptions. Label a misconception and give the actual behavior with evidence. | **Unknown unknowns** — evidence-backed blind-spot candidates, such as a core link absent from the explanation |
 
-Below the table, one next step per non-empty quadrant (at most four lines): quiz a known known,
-look up or test a known unknown, confirm or reject an assumption, check a blind-spot candidate.
-Then ask which one the user wants to take. If the user has said little, ask one question first
-instead of filling the table with inferences. Being able to rebuild understanding with an
-agent's help counts as known; being unable to explain even with help is unknown.
+Put the insight from the lead in the corresponding cell as well. Label an omitted link as
+"not mentioned" until the user confirms their understanding. Keep
+gaps in an explanation distinct from a mismatch between expected and actual behavior and
+from behavior the evidence has not verified. Leave cells empty or unconfirmed when evidence
+is sparse. Ask for missing context only when it would materially improve the answer.
 
 ## check — read the agent's result
 
@@ -121,8 +134,7 @@ Present facts (short, sourced):
 | Decisions made for you | Defaults, narrowed scope, reinterpreted or conflicting requirements, changed ordering or boundaries |
 | Source lineage | Whether originals were read or a previous summary was reused |
 
-Then ask the user one judgment question at a time from the check questions in the question
-bank, choosing only those that could change their judgment. When there is too much to review,
+Ask a judgment question from the question bank when it could change their judgment. When there is too much to review,
 offer three focus candidates and let the user choose. If nobody can say what the checks would
 miss, suggest a real review (for example `multi-agent-review`) rather than an approval.
 
@@ -141,9 +153,9 @@ numbers, option spellings and incidental order are not.
    for trade-offs.
 
 Feedback per answer: one of `explained` / `missing link` / `factual error` / `not enough
-evidence to judge`, naming the claim and the evidence it conflicts with. Then a hint or short
-explanation if needed, and one changed-condition follow-up. Agreement with a confident answer
-still requires checking it against evidence. Never grade values or priorities.
+evidence to judge`. Check the claim against evidence even if confidently stated. In feedback,
+reuse the `map` core-principle line when multiple facts support a practical consequence. Give a
+hint if needed. Leave the answer to any new quiz question for the next turn. Never grade values.
 
 End with the `map` table updated from the answers. No score.
 
@@ -153,11 +165,24 @@ Ask one question per turn from the reflect questions in the question bank, then 
 one practice or change the user chooses. The user places themselves on the spectrum
 (offloading, deferral, surrender); do not diagnose them.
 
+## Visual Aids And Hand-offs
+
+Offer at most one of these per reply, when it would make the point clearer; the user picks.
+
+| Need | Use |
+|---|---|
+| See the result as a page | `html` modifier: copy [assets/view-template.html](assets/view-template.html), fill the block for the current reply, and omit unused sections. Save as `critical-thinking-<mode>-<timestamp>.html` in the system temp directory, give the absolute path and open it if the host can. Put the insight and its consequence first, with a next question only when useful. |
+| A printable checklist | Point to [assets/checklist.html](assets/checklist.html); do not regenerate it. |
+| See a flow, claim structure or the quadrant as a picture | If a diagram Skill such as `diagram-design` is available in this session, hand it the structure (nodes, edges, evidence per edge). Otherwise draw one inline SVG in the `html` view, or a small text diagram in chat. Draw only what evidence supports; mark inferred links as inferred (dashed). |
+| Learn a concept properly, beyond this task | Offer `teach` for an HTML lesson on that one concept, tied to the current task as its mission. Say first that `teach` keeps its own workspace files. |
+| Rebuild how this part of the system works | Suggest `zoom-out`, then return here to quiz or map. |
+
+A hand-off runs only after the user chooses it; afterwards resume this mode where it stopped.
+
 ## Boundaries
 
-Read-only by default: read evidence, write no files, and run a proposed check only when the
-user asks for it. Understanding checked
-here is not product verification. A fresh-context reviewer or another model is a source of
-counter-examples, not a verdict. To rebuild a slice of the system, suggest `zoom-out`; for
-multi-session learning, suggest `teach`. When invoked during an authorized task, finish the
-mode and return to that task unless the user pauses or replaces it.
+Read-only by default: read evidence, write no project files, and run a proposed check only
+when the user asks for it. Understanding checked here is not product verification. A
+fresh-context reviewer or another model is a source of counter-examples, not a verdict. When
+invoked during an authorized task, finish the mode and return to that task unless the user
+pauses or replaces it.

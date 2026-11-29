@@ -23,11 +23,20 @@ an entire report into the model context.
 
 Adds the explicit-only `critical-thinking` Skill (Claude `disable-model-invocation: true`, Codex
 `allow_implicit_invocation: false`): it keeps the human in charge of agent work through six modes,
-`help`, `brief` (refine a request back and forth), `map` (known/unknown four-quadrant table),
-`check` (evidence, what green proved and did not, decisions made for the user), `quiz` (core
-mental model, not trivia) and `reflect`. Replies are conclusion first, one structured block and
-one question. It answers no user-owned question, writes no records and is never a push/merge
-gate. No hooks, scripts or always-on context.
+`help`, `brief` (refine a request back and forth), `map` (surface consequential gaps in a
+four-quadrant table), `check` (evidence, limits and decisions made for the user), `quiz` (core
+mental model) and `reflect` (choose a practice to keep). `help` shows a usage card. Other replies
+lead with the insight, give one structured block, and ask at most one follow-up.
+`map` distinguishes omissions in the user's explanation from implementation and verification
+gaps. If the user covers the core, the first paragraph is one sentence confirming it, with
+secondary details confined to the table. When the evidence supports it, `map` and `quiz`
+feedback combine multiple sourced facts into one practical consequence.
+The user owns the decisions. The Skill writes no project records and is never a push/merge
+gate. It links to the printable `assets/checklist.html`. An `html` suffix on any mode creates a view
+from `assets/view-template.html` in the system temp directory. The user can choose `teach` for
+an HTML lesson, `diagram-design` for a flow or claim structure when available (inline SVG or text
+otherwise), or `zoom-out` to rebuild a slice of the system. No hooks, scripts or always-on
+context.
 
 Externally sourced Skills were compared with their upstreams (pins and retained local rewrites in
 [Skill provenance](architecture/skill-provenance.md)): `teach` takes the upstream learning-path,
